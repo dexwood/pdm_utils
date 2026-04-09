@@ -1,0 +1,104 @@
+# pdm_utils
+# CLI image for building and maintaining Phamerator databases
+#
+# This image is intended to run `pdm_utils` commands directly. It keeps the
+# external bioinformatics dependencies from the older image, but moves the
+# runtime to Python 3.12 on a current base image.
+#
+# Optional build args:
+#   --build-arg INSTALL_CDD=1    Download the NCBI CDD database into /opt/Cdd
+#
+# Runtime defaults:
+#   MYSQL_ROOT_PASSWORD=phage    Match the original single-container workflow
+#   MYSQL_DATABASE=""            Optionally create a database on first boot
+
+FROM python:3.12-slim-bookworm
+
+ARG INSTALL_CDD=0
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    CDD_DIR=/opt/Cdd \
+    PATH=/opt/mmseqs/bin:$PATH
+
+WORKDIR /build
+
+# Runtime and build dependencies:
+# - MariaDB server/client: keep the older self-contained workflow available
+# - ncbi-blast+ / clustalo / mmseqs2 / Aragorn / Infernal / tRNAscan-SE:
+#   required by various pdm_utils workflows
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    autoconf \
+    build-essential \
+    clustalo \
+    mafft \
+    mariadb-client \
+    mariadb-server \
+    m4 \
+    ncbi-blast+ \
+    perl \
+    wget \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Aragorn
+RUN wget -q https://www.trna.se/ARAGORN/Downloads/aragorn1.2.41.c \
+    && gcc -O3 -ffast-math -finline-functions -o /usr/local/bin/aragorn aragorn1.2.41.c \
+    && rm aragorn1.2.41.c
+
+# Install Infernal
+RUN wget -q http://eddylab.org/infernal/infernal-1.1.5.tar.gz \
+    && tar -xzf infernal-1.1.5.tar.gz \
+    && cd infernal-1.1.5 \
+    && ./configure --quiet \
+    && make --quiet \
+    && make install \
+    && cd .. \
+    && rm -rf infernal-1.1.5 infernal-1.1.5.tar.gz
+
+# Install tRNAscan-SE
+RUN wget -O trnascan-se-2.0.12.tar.gz -q https://github.com/UCSC-LoweLab/tRNAscan-SE/archive/refs/tags/v2.0.12.tar.gz \
+    && tar -xzf trnascan-se-2.0.12.tar.gz \
+    && cd tRNAscan-SE-2.0.12 \
+    && ./configure --quiet \
+    && make --quiet \
+    && make install \
+    && cd .. \
+    && rm -rf tRNAscan-SE-2.0.12 trnascan-se-2.0.12.tar.gz
+
+# Install MMseqs2
+RUN wget -q https://mmseqs.com/latest/mmseqs-linux-sse41.tar.gz \
+    && mkdir -p /opt \
+    && tar -xzf mmseqs-linux-sse41.tar.gz -C /opt \
+    && rm mmseqs-linux-sse41.tar.gz
+
+# Optionally install the NCBI conserved domain database.
+# This is large, so leave it off by default.
+# Can be included with --build-arg INSTALL_CDD=1
+RUN if [ "$INSTALL_CDD" = "1" ]; then \
+        mkdir -p "$CDD_DIR" \
+        && cd "$CDD_DIR" \
+        && wget -q https://ftp.ncbi.nlm.nih.gov/pub/mmdb/cdd/little_endian/Cdd_LE.tar.gz \
+        && tar -xzf Cdd_LE.tar.gz \
+        && rm Cdd_LE.tar.gz; \
+    fi
+
+# Install pdm_utils from the checked-out source tree.
+COPY pyproject.toml setup.cfg README.md LICENSE ./
+COPY src ./src
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN pip install --no-cache-dir .
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+# Remove build-only packages after installation.
+RUN apt-get update && apt-get purge -y \
+    autoconf \
+    build-essential \
+    m4 \
+    wget \
+    && apt-get autoremove -y \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /work
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+CMD ["pdm_utils", "--help"]

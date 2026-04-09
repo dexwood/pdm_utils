@@ -4,6 +4,7 @@ hits in all new proteins in the phage database."""
 import argparse
 import logging
 import pathlib
+import re
 import shutil
 import sys
 import tempfile
@@ -100,7 +101,7 @@ def learn_cdd_name(cdd_dir):
     filenames = list()
     for filepath in cdd_dir.iterdir():
         if filepath.is_file() and filepath.name != ".DS_Store":
-            filenames.append(filepath.name.split(".")[0])
+            filenames.append(re.sub(r"\.\d+$", "", filepath.stem))
 
     name_set = set(filenames)
     if len(name_set) == 1:

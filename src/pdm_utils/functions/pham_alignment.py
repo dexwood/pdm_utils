@@ -33,6 +33,30 @@ def run_clustalo(fasta_path, aln_path):
     return aln_path
 
 
+def run_mafft(fasta_path, aln_path):
+    """Runs MAFFT to generate a fasta-formatted multiple sequence
+    alignment file.
+
+    :param fasta_path: Path to a fasta file containing sequences to be aligned
+    :type fasta_path: Path
+    :type fasta_path: str
+    :param aln_path: The desired path to the aligned sequences file
+    :type aln_path: Path
+    :type aln_path: str
+    :return: Returns the path to the aligned sequences file
+    :rtype: Path
+    :rtype: str
+    """
+    command = f"mafft --auto --quiet --thread 8 {fasta_path}"
+    command = shlex.split(command)
+
+    with open(aln_path, "w") as out_handle:
+        with Popen(command, stdout=out_handle, stderr=DEVNULL) as proc:
+            proc.wait()
+
+    return aln_path
+
+
 def get_all_pham_gene_translations(alchemist):
     """Creates a 2D dictionary that maps phams to dictionaries that map
     unique translations to respective geneids.
@@ -236,7 +260,7 @@ def write_phams_process(fasta_dir, aln_dir, pham, pham_translations):
     fileio.write_fasta(gs_to_ts, fasta_path)
 
     if len(pham_translations) > 1:
-        run_clustalo(fasta_path, aln_path)
+        run_mafft(fasta_path, aln_path)
         fileio.reintroduce_fasta_duplicates(pham_translations, aln_path)
 
     fileio.reintroduce_fasta_duplicates(pham_translations, fasta_path)
