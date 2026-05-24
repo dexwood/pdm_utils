@@ -26,7 +26,7 @@ import pdm_utils
 from pdm_utils.constants import constants
 from pdm_utils.functions import (basic, configfile, mysqldb, pipelines_basic)
 from pdm_utils.functions.fileio import write_fasta
-from pdm_utils.functions.deeptmhmm import run_deeptmhmm
+from pdm_utils.functions.deeptmhmm import DeepTMHMMError, run_deeptmhmm
 
 # GLOBAL VARIABLES
 # -----------------------------------------------------------------------------
@@ -214,18 +214,14 @@ def execute_deeptmhmm_scan(alchemist, folder_path=None,
             gs_to_ts[nr_dict[translation][0]] = translation
 
         batch_file = export_path.joinpath(f"batch_{i+1}.fasta")
-        batch_export_path = export_path.joinpath(f"results_{i+1}")
         write_fasta(gs_to_ts, batch_file)
 
         if verbose:
             print("\tfinding transmembrane domains...")
         try:
-            batch_domains = run_deeptmhmm(batch_file, batch_export_path, machine=run_machine)
-        except BioLibError as err:
-            print(f"Unable to continue - {err.message}...")
-            return
-        except TypeError as err:
-            print(f"Unable to continue - {err.message}...")
+            batch_domains = run_deeptmhmm(batch_file, machine=run_machine)
+        except (BioLibError, DeepTMHMMError, TypeError) as err:
+            print(f"Unable to continue - {err}...")
             return
 
         if verbose:

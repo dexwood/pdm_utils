@@ -87,6 +87,7 @@ COPY pyproject.toml setup.cfg README.md LICENSE ./
 COPY src ./src
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir uv
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 # Remove build-only packages after installation.

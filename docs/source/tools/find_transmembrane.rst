@@ -20,6 +20,21 @@ By default, the ``find_transmembrane`` pipeline uses DeepTMHMM and utilizes the 
 
     > python3 -m pdm_utils find_transmembrane Actino_Draft --run_machine local
 
+Some current BioLib environments no longer support local DeepTMHMM execution
+through the legacy ``machine=\"local\"`` path. To override that behavior,
+set the ``DEEPTMHMM_CMD`` environment variable when using
+``--run_machine local``. ``DEEPTMHMM_CMD`` is treated as a command template
+and must contain these placeholders:
+
+* ``{input}`` for the FASTA batch file to scan
+* ``{output_dir}`` for a writable output directory
+
+The command is expected to create a file named
+``predicted_topologies.3line`` inside ``{output_dir}``. For example::
+
+    > export DEEPTMHMM_CMD='python /home/dex/Development/deeptmhmm/predict.py --fasta {input} --output {output_dir}'
+    > python3 -m pdm_utils find_transmembrane Actino_Draft --run_machine local
+
 To reset the transmembrane domain information in a database, specify the --reset flag::
 
     > python3 -m pdm_utils find_transmembrane Actino_Draft --reset
