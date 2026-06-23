@@ -32,8 +32,15 @@ and must contain these placeholders:
 The command is expected to create a file named
 ``predicted_topologies.3line`` inside ``{output_dir}``. For example::
 
-    > export DEEPTMHMM_CMD='python /home/dex/Development/deeptmhmm/predict.py --fasta {input} --output {output_dir}'
+    > export DEEPTMHMM_CMD='python /path/to/DeepTMHMM-Academic-License-v1.0/predict.py --fasta {input} --output-dir {output_dir}'
     > python3 -m pdm_utils find_transmembrane Actino_Draft --run_machine local
+
+When using the Docker Compose DeepTMHMM workflow, set ``DEEPTMHMM_HOME`` to
+the extracted DeepTMHMM academic-license directory on the host and use
+``compose.deeptmhmm.yaml`` together with ``compose.yaml``. The override mounts
+the licensed DeepTMHMM files at ``/opt/deeptmhmm`` and sets ``DEEPTMHMM_CMD``
+to call the wrapper installed in the image. See :ref:`install_docker_compose`
+for the full Compose workflow.
 
 To reset the transmembrane domain information in a database, specify the --reset flag::
 

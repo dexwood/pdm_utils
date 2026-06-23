@@ -95,7 +95,7 @@ The most up-to-date version of Actino_Draft is stored on the Hatfull lab's publi
 
     #. **Identifying conserved domains.** Conserved domain data is retrieved from a local copy of the NCBI CDD and stored in the *gene*, *domain*, and *gene_domain* tables::
 
-        (pdm_utils)> python3 -m pdm_utils find_domains Actino_Draft -d ./cdd/
+        (pdm_utils)> python3 -m pdm_utils find_domains Actino_Draft --cdd-dir ./cdd/
 
     #. **Increment database version.** After the database's content has changed, the database version number is updated in the *version* table::
 

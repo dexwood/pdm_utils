@@ -40,6 +40,7 @@ ________
   ./installation/install_ncbi_tools
   ./installation/install_mcl
   ./installation/install_pdm_utils_repo
+  ./installation/install_docker_compose
 
 
 Several ``pdm_utils`` tools have specific dependencies. Install the following
@@ -53,3 +54,4 @@ software as needed:
 - :ref:`NCBI Conserved Domain Database (finding conserved domains) <install_ncbi_tools>`
 - :ref:`Markov Clustering (creating gene phamilies) <install_mcl>`
 - :ref:`pdm_utils repository (source code, MySQL scripts, tests) <install_pdm_utils_repo>`
+- :ref:`Docker Compose test workflow <install_docker_compose>`

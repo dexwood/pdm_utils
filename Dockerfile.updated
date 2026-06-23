@@ -12,9 +12,10 @@
 #   MYSQL_ROOT_PASSWORD=phage    Match the original single-container workflow
 #   MYSQL_DATABASE=""            Optionally create a database on first boot
 
-FROM python:3.12-slim-bookworm
+FROM python:3.11-slim-bookworm
 
 ARG INSTALL_CDD=0
+ARG INSTALL_DEEPTMHMM=0
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -85,9 +86,25 @@ RUN if [ "$INSTALL_CDD" = "1" ]; then \
 # Install pdm_utils from the checked-out source tree.
 COPY pyproject.toml setup.cfg README.md LICENSE ./
 COPY src ./src
+COPY deeptmhmm-requirements.txt /tmp/deeptmhmm-requirements.txt
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN pip install --no-cache-dir .
 RUN pip install --no-cache-dir uv
+RUN if [ "$INSTALL_DEEPTMHMM" = "1" ]; then \
+        uv python install 3.8 \
+        && uv venv --seed --python 3.8 /opt/deeptmhmm-venv \
+        && /opt/deeptmhmm-venv/bin/python -m pip install --no-cache-dir --upgrade pip wheel Cython==0.29.37 pkgconfig==1.5.5 \
+        && /opt/deeptmhmm-venv/bin/python -m pip install --no-cache-dir \
+            'https://download.pytorch.org/whl/cu92/torch-1.5.0%2Bcu92-cp38-cp38-linux_x86_64.whl#sha256=77586f5deca99bf854dce2bce9e533a90dd97694d190b15bd17c170ef493e2b1' \
+        && /opt/deeptmhmm-venv/bin/python -m pip install --no-cache-dir -r /tmp/deeptmhmm-requirements.txt \
+        && printf '%s\n' \
+            '#!/usr/bin/env bash' \
+            'set -euo pipefail' \
+            'exec /opt/deeptmhmm-venv/bin/python /opt/deeptmhmm/predict.py "$@"' \
+            > /usr/local/bin/deeptmhmm \
+        && chmod +x /usr/local/bin/deeptmhmm; \
+    fi
+RUN pip install --no-cache-dir python-dotenv==1.0.1
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 # Remove build-only packages after installation.

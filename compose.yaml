@@ -1,0 +1,40 @@
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: ${PDM_MYSQL_ROOT_PASSWORD:-phage}
+    volumes:
+      - pdm-mariadb:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mariadb-admin ping -h 127.0.0.1 -uroot -p$${MARIADB_ROOT_PASSWORD} --silent",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  pdm-utils:
+    build:
+      context: .
+      dockerfile: Dockerfile.updated
+    image: pdm-utils:compose
+    entrypoint: ["pdm_utils"]
+    command: ["--help"]
+    depends_on:
+      db:
+        condition: service_healthy
+    network_mode: service:db
+    working_dir: /work
+    volumes:
+      - ./compose-output:/work/output
+      - ./docker:/work/docker:ro
+      - ./scripts:/work/scripts:ro
+      - ./docker/local-tcp-mysql-client.cnf:/etc/mysql/conf.d/pdm-utils-client.cnf:ro
+      - ${CDD_DIR:?Set CDD_DIR to your local NCBI Cdd_LE directory}:/opt/Cdd:ro
+    environment:
+      DEEPTMHMM_CMD: ${DEEPTMHMM_CMD:-}
+
+volumes:
+  pdm-mariadb:

@@ -5,7 +5,6 @@ then passes all command line arguments to the main pipeline module.
 import sys
 import argparse
 
-from pdm_utils.pipelines import cluster_db
 from pdm_utils.pipelines import compare_db
 from pdm_utils.pipelines import convert_db
 from pdm_utils.pipelines import export_db
@@ -60,6 +59,7 @@ def main(unparsed_args=None):
     args = parse_args(unparsed_args)
 
     if args.pipeline == "cluster_db":
+        from pdm_utils.pipelines import cluster_db
         cluster_db.main(unparsed_args)
     elif args.pipeline == "compare":
         compare_db.main(unparsed_args)

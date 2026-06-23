@@ -1,5 +1,6 @@
 import shlex
 from subprocess import Popen, PIPE
+import sys
 
 PHAMERATOR_STORAGE = "http://databases.hatfull.org"
 
@@ -134,11 +135,23 @@ def run_command(command):
     :raises: FileNotFoundError
     :return: out, err
     """
+    print(f"$ {command}")
     command = shlex.split(command)
 
     # Reading from stdout/stderr is blocking, no need to call sp.wait()
     with Popen(command, stdout=PIPE, stderr=PIPE, close_fds=True) as process:
         out = process.stdout.read().decode("utf-8")
         err = process.stderr.read().decode("utf-8")
+        return_code = process.wait()
+
+    if out:
+        print(out, end="")
+    if err:
+        print(err, end="", file=sys.stderr)
+
+    if return_code != 0:
+        raise RuntimeError(
+            f"Command exited with status {return_code}: {' '.join(command)}"
+        )
 
     return out, err

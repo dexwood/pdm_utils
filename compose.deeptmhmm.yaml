@@ -1,0 +1,9 @@
+services:
+  pdm-utils:
+    build:
+      args:
+        INSTALL_DEEPTMHMM: "1"
+    volumes:
+      - ${DEEPTMHMM_HOME:?Set DEEPTMHMM_HOME to your DeepTMHMM-Academic-License-v1.0 directory}:/opt/deeptmhmm:ro
+    environment:
+      DEEPTMHMM_CMD: ${DEEPTMHMM_CMD:-deeptmhmm --fasta {input} --output-dir {output_dir}}
