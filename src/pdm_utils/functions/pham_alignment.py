@@ -260,7 +260,7 @@ def write_phams_process(fasta_dir, aln_dir, pham, pham_translations):
     fileio.write_fasta(gs_to_ts, fasta_path)
 
     if len(pham_translations) > 1:
-        run_mafft(fasta_path, aln_path)
+        run_clustalo(fasta_path, aln_path)
         fileio.reintroduce_fasta_duplicates(pham_translations, aln_path)
 
     fileio.reintroduce_fasta_duplicates(pham_translations, fasta_path)

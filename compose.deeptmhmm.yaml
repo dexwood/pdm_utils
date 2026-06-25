@@ -1,5 +1,6 @@
 services:
   pdm-utils:
+    image: pdm-utils:compose-deeptmhmm
     build:
       args:
         INSTALL_DEEPTMHMM: "1"

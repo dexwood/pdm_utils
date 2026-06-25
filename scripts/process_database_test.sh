@@ -49,7 +49,7 @@ echo "Searching for transmembrane domains with Deep-TMHMM"
 echo "==========================================================="
 
 pdm_utils find_transmembrane "$DATABASE" -rm "$RUN_MACHINE" -b 500 -Mb 1000 \
-    -v -c "$CONFIG"
+    -v -c "$CONFIG" -o "$WORK_DIR"
 
 echo "==========================================================="
 echo "Exporting current schema database"

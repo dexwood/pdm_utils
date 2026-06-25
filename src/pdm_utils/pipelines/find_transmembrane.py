@@ -222,7 +222,7 @@ def execute_deeptmhmm_scan(alchemist, folder_path=None,
             batch_domains = run_deeptmhmm(batch_file, machine=run_machine)
         except (BioLibError, DeepTMHMMError, TypeError) as err:
             print(f"Unable to continue - {err}...")
-            return
+            sys.exit(1)
 
         if verbose:
             print("\tupdating database...")

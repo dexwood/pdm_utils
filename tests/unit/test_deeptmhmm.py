@@ -36,7 +36,9 @@ class TestDeepTMHMM(unittest.TestCase):
                 "from pathlib import Path\n"
                 "import sys\n"
                 "output_dir = Path(sys.argv[2])\n"
-                "output_dir.mkdir(parents=True, exist_ok=True)\n"
+                "if output_dir.exists():\n"
+                "    raise SystemExit('output already exists')\n"
+                "output_dir.mkdir(parents=True)\n"
                 "output_dir.joinpath('predicted_topologies.3line').write_text("
                 "'>seq1 | TM\\nAAAA\\nSSMM\\n')\n"
             )

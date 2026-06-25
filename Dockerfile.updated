@@ -100,6 +100,7 @@ RUN if [ "$INSTALL_DEEPTMHMM" = "1" ]; then \
         && printf '%s\n' \
             '#!/usr/bin/env bash' \
             'set -euo pipefail' \
+            'cd /opt/deeptmhmm' \
             'exec /opt/deeptmhmm-venv/bin/python /opt/deeptmhmm/predict.py "$@"' \
             > /usr/local/bin/deeptmhmm \
         && chmod +x /usr/local/bin/deeptmhmm; \

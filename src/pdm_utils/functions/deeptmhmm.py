@@ -61,22 +61,18 @@ def validate_local_command_template(command_template):
 
 
 def prepare_local_output_dir(output_dir):
-    """Ensure a writable output directory, clearing only stale results.
+    """Ensure the parent for local DeepTMHMM output exists.
 
-    Removes a previous ``predicted_topologies.3line`` so a stale file is not
-    mistaken for fresh output, but never deletes other directory contents.
+    The academic DeepTMHMM ``predict.py`` creates ``--output-dir`` itself and
+    exits with an error if that directory already exists.
     """
-    if output_dir.exists() and not output_dir.is_dir():
+    if output_dir.exists():
         raise DeepTMHMMError(
-            f"unable to create local DeepTMHMM output directory: "
-            f"'{output_dir}' exists and is not a directory"
+            f"local DeepTMHMM output directory already exists: "
+            f"'{output_dir}'"
         )
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    stale_output = output_dir.joinpath(THREELINE)
-    if stale_output.exists():
-        stale_output.unlink()
+    output_dir.parent.mkdir(parents=True, exist_ok=True)
 
 
 def run_local_command(infile):
