@@ -2,12 +2,67 @@
 
 import json
 import pathlib
+import time
 from urllib import request, error
 
 from pdm_utils.classes import genome
 from pdm_utils.constants import constants
 
 USER_AGENT = "pdm_utils/1.0"
+DEFAULT_RETRIES = 4
+DEFAULT_BACKOFF = 2
+TRANSIENT_HTTP_ERRORS = {429, 500, 502, 503, 504}
+
+
+class PhagesDBError(RuntimeError):
+    """Raised when PhagesDB data could not be retrieved reliably."""
+
+
+def urlopen_with_retries(rqst, attempts=DEFAULT_RETRIES,
+                         initial_backoff=DEFAULT_BACKOFF):
+    """Open a URL request with exponential backoff for transient failures.
+
+    :param rqst: URL request to open.
+    :type rqst: Request
+    :param attempts:
+        Number of retrieval attempts for transient PhagesDB failures.
+    :type attempts: int
+    :param initial_backoff:
+        Initial seconds to wait between transient failure retries.
+    :type initial_backoff: int | float
+    :returns: Response returned by urllib.
+    :raises HTTPError: A non-transient HTTP error, such as 404.
+    :raises PhagesDBError:
+        A transient HTTP or URL error that did not resolve after retries.
+    """
+    if attempts < 1:
+        raise ValueError("attempts must be at least 1.")
+    if initial_backoff < 0:
+        raise ValueError("initial_backoff must be greater than or equal to 0.")
+
+    url = rqst.full_url
+    for attempt in range(1, attempts + 1):
+        try:
+            return request.urlopen(rqst)
+        except error.HTTPError as err:
+            if err.code not in TRANSIENT_HTTP_ERRORS:
+                raise
+            if attempt == attempts:
+                raise PhagesDBError(
+                    f"Unable to retrieve PhagesDB data from {url} "
+                    f"after {attempts} attempt(s): HTTP {err.code} "
+                    f"{err.reason}") from err
+        except error.URLError as err:
+            if attempt == attempts:
+                raise PhagesDBError(
+                    f"Unable to retrieve PhagesDB data from {url} "
+                    f"after {attempts} attempt(s): {err.reason}") from err
+
+        delay = initial_backoff * (2 ** (attempt - 1))
+        print("Unable to retrieve PhagesDB data from "
+              f"{url}. Retrying in {delay} second(s) "
+              f"({attempt + 1}/{attempts}).")
+        time.sleep(delay)
 
 
 def parse_phage_name(data_dict):
@@ -235,22 +290,35 @@ def parse_genome_data(data_dict, gnm_type="", seq=False):
     return gnm
 
 
-def retrieve_genome_data(phage_url):
+def retrieve_genome_data(phage_url, attempts=DEFAULT_RETRIES,
+                         initial_backoff=DEFAULT_BACKOFF):
     """Retrieve all data from PhagesDB for a specific phage.
 
     :param phage_url: URL for data pertaining to a specific phage.
     :type phage_url: str
+    :param attempts:
+        Number of retrieval attempts for transient PhagesDB failures.
+    :type attempts: int
+    :param initial_backoff:
+        Initial seconds to wait between transient failure retries.
+    :type initial_backoff: int | float
     :returns: Dictionary of data parsed from the URL.
     :rtype: dict
     """
+    rqst = request.Request(phage_url, headers={"User-Agent": USER_AGENT})
     try:
-        rqst = request.Request(phage_url, headers={"User-Agent": USER_AGENT})
-        data_json = request.urlopen(rqst)
-        data_dict = json.loads(data_json.read())
-        # TODO should data_dict.close() be called after retrieving data?
-    except error.HTTPError:
-        data_dict = {}
-    return data_dict
+        with urlopen_with_retries(rqst, attempts=attempts,
+                                  initial_backoff=initial_backoff) as data_json:
+            return json.loads(data_json.read().decode("utf-8"))
+    except error.HTTPError as err:
+        if err.code == 404:
+            return {}
+        raise PhagesDBError(
+            f"Unable to retrieve PhagesDB data from {phage_url}: "
+            f"HTTP {err.code} {err.reason}") from err
+    except json.JSONDecodeError as err:
+        raise PhagesDBError(
+            f"Unable to parse PhagesDB response from {phage_url}.") from err
 
 
 def construct_phage_url(phage_name):
@@ -301,11 +369,10 @@ def get_phagesdb_data(url):
     :rtype: list
     """
     rqst = request.Request(url, headers={"User-Agent": USER_AGENT})
-    data_json = request.urlopen(rqst)
-    # Response is a bytes object that json.loads can't read without first
-    # being decoded to a UTF-8 string.
-    data_dict = json.loads(data_json.read().decode("utf-8"))
-    data_json.close()
+    with urlopen_with_retries(rqst) as data_json:
+        # Response is a bytes object that json.loads can't read without first
+        # being decoded to a UTF-8 string.
+        data_dict = json.loads(data_json.read().decode("utf-8"))
 
     # Returned dict:
     # Keys:
