@@ -37,8 +37,10 @@ logger.addHandler(logging.NullHandler())
 # MySQL queries and commands for everything else
 GET_NEW_GENES = "SELECT GeneID, Translation FROM gene WHERE DomainStatus = 0"
 UPDATE_STATUS = "UPDATE gene SET DomainStatus = 1 WHERE GeneID = '{}'"
-INSERT_DOMAIN = """INSERT INTO domain (HitID, DomainID, Name, Description) """ \
-                """VALUES ("{}", "{}", "{}", "{}")"""
+INSERT_DOMAIN = sqlalchemy.text(
+    """INSERT INTO domain (HitID, DomainID, Name, Description) """
+    """VALUES (:hit_id, :domain_id, :name, :description)"""
+)
 INSERT_GENE_DOMAIN = """INSERT INTO gene_domain """ \
                      """(GeneID, HitID, Expect, QueryStart, QueryEnd) """ \
                      """VALUES ("{}", "{}", "{}", "{}", "{}")"""
@@ -332,7 +334,7 @@ def log_gene_ids(cdd_genes):
 
 
 def insert_domain_statement(domain):
-    """Format a SQL statement to insert into the domain table.
+    """Build a parameterized statement to insert into the domain table.
 
     :param domain: a conserved domain hit
     :type domain: dict
@@ -344,7 +346,12 @@ def insert_domain_statement(domain):
     if len(name) > 25:
         name = basic.truncate_value(name, 25, "...")
 
-    return INSERT_DOMAIN.format(hit_id, domain_id, name, description)
+    return INSERT_DOMAIN.bindparams(
+        hit_id=hit_id,
+        domain_id=domain_id,
+        name=name,
+        description=description,
+    )
 
 
 def insert_gene_domain_statement(geneid, domain):
@@ -428,7 +435,8 @@ def execute_transaction(connection, statements):
     transaction = connection.begin()
 
     failed = False
-    for statement in statements:
+    statement_count = len(statements)
+    for statement_number, statement in enumerate(statements, start=1):
         try:
             connection.execute(statement)
         except sqlalchemy.exc.DBAPIError as e:
@@ -439,39 +447,20 @@ def execute_transaction(connection, statements):
                    f"PyMYSQL Error code: {pymysql_error_code}. "
                    f"PyMySQL Error message: {pymysql_error_message}.")
             if pymysql_error_code == 1062:
-                logger.info("Duplicate entry error ignored. " + msg + statement)
+                logger.info("Duplicate entry error ignored. " + msg +
+                            str(statement))
             else:
-                logger.error("Failed statement execution. " + msg + statement)
+                logger.error("Failed statement execution. " + msg +
+                             str(statement))
                 failed = True
                 break
-        except Exception as e:
-            # One cause is that Cdd description contains '%'. Try replacing
-            # '%' with '%%' and re-running the statement.
-            if "%" in statement:
-                logger.warning(f"Failed statement execution ({type(e)}).")
-                logger.info("Attempting to resolve '%' error(s).")
-                statement = statement.replace("%", "%%")
-                try:
-                    connection.execute(statement)
-                    logger.info("Replacing '%' with '%%' resolved the error.")
-                    logger.info("Successful statement execution " + statement)
-                except sqlalchemy.exc.DBAPIError as e:
-                    pymysql_error_code = e.orig.args[0]
-                    if pymysql_error_code == 1062:
-                        logger.info("Duplicate entry error ignored. " +
-                                    statement)
-                except Exception as e:
-                    logger.info("Replacing '%' with '%%' did not resolve the "
-                                "error.")
-                    logger.error(f"Failed statement execution ({type(e)}). " +
-                                 statement)
-                    failed = True
-                    break
-            else:
-                logger.error(f"Failed statement execution ({type(e)}). " +
-                             statement)
-                failed = True
-                break
+        except Exception as error:
+            logger.error(
+                f"Statement {statement_number}/{statement_count} failed "
+                f"({type(error).__name__}: {error}). SQL: {statement}"
+            )
+            failed = True
+            break
 
     if failed:
         logger.info("Rolling back transaction.")
