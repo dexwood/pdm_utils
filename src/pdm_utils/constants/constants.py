@@ -118,10 +118,11 @@ API_SUFFIX = "/?format=json"
 API_HOST_GENERA = "https://phagesdb.org/api/host_genera/"
 API_CLUSTERS = "https://phagesdb.org/api/clusters/"
 
-# API at PhagesDB has you specify how many results to return.
-# 1 page at length 7500 will return everything for a few years.
+SEQUENCED_PAGE = 1
+SEQUENCED_SIZE = 20000
 API_SEQUENCED = ("https://phagesdb.org/api/sequenced_phages/"
-                 f"?page=1&page_size=7500")
+                 f"?page={SEQUENCED_PAGE}&page_size={SEQUENCED_SIZE}")
+
 
 # Auto-annotations from PECAAN
 PECAAN_PREFIX = "https://discover.kbrinsgd.org/phameratoroutput/phage/"
