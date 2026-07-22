@@ -7,6 +7,7 @@
 #
 # Optional build args:
 #   --build-arg INSTALL_CDD=1    Download the NCBI CDD database into /opt/Cdd
+#   --build-arg MMSEQS_SIMD=avx2 Install the AVX2-optimized MMseqs2 build
 #
 # Runtime defaults:
 #   MYSQL_ROOT_PASSWORD=phage    Match the original single-container workflow
@@ -16,6 +17,7 @@ FROM python:3.11-slim-bookworm
 
 ARG INSTALL_CDD=0
 ARG INSTALL_DEEPTMHMM=0
+ARG MMSEQS_SIMD=sse41
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -67,10 +69,15 @@ RUN wget -O trnascan-se-2.0.12.tar.gz -q https://github.com/UCSC-LoweLab/tRNAsca
     && rm -rf tRNAscan-SE-2.0.12 trnascan-se-2.0.12.tar.gz
 
 # Install MMseqs2
-RUN wget -q https://mmseqs.com/latest/mmseqs-linux-sse41.tar.gz \
+RUN case "$MMSEQS_SIMD" in \
+        sse41|avx2) ;; \
+        *) echo "MMSEQS_SIMD must be 'sse41' or 'avx2'" >&2; exit 1 ;; \
+    esac \
+    && archive="mmseqs-linux-${MMSEQS_SIMD}.tar.gz" \
+    && wget -q "https://github.com/soedinglab/MMseqs2/releases/download/18-8cc5c/$archive" \
     && mkdir -p /opt \
-    && tar -xzf mmseqs-linux-sse41.tar.gz -C /opt \
-    && rm mmseqs-linux-sse41.tar.gz
+    && tar -xzf "$archive" -C /opt \
+    && rm "$archive"
 
 # Optionally install the NCBI conserved domain database.
 # This is large, so leave it off by default.
