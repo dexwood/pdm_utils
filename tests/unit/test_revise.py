@@ -20,6 +20,7 @@ class TestReviseMain(unittest.TestCase):
         self.mock_input_type = Mock()
         self.mock_output_type = Mock()
         self.mock_production = Mock()
+        self.mock_draft = Mock()
 
         self.mock_folder_path = Mock()
         self.mock_folder_name = Mock()
@@ -43,6 +44,8 @@ class TestReviseMain(unittest.TestCase):
                                     return_value=self.mock_output_type)
         type(self.mock_args).production = PropertyMock(
                                     return_value=self.mock_production)
+        type(self.mock_args).draft = PropertyMock(
+                                    return_value=self.mock_draft)
         type(self.mock_args).filters = PropertyMock(
                                     return_value=self.mock_filters)
         type(self.mock_args).groups = PropertyMock(
@@ -81,6 +84,7 @@ class TestReviseMain(unittest.TestCase):
                             input_type=self.mock_input_type,
                             output_type=self.mock_output_type,
                             production=self.mock_production,
+                            draft=self.mock_draft,
                             filters=self.mock_filters, groups=self.mock_groups,
                             verbose=self.mock_verbose, force=self.mock_force)
 
