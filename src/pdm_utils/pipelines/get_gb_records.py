@@ -249,7 +249,7 @@ def copy_gb_data(ncbi_handle, acc_id_dict, records_path, file_type,
     elif file_type == "tbl":
         file_lines = ncbi_handle.readlines()
 
-        feature_format = re.compile(">Feature ..\|(\w+)(\..)\|\n")
+        feature_format = re.compile(r">Feature ..\|(\w+)(\..)\|\n")
 
         file_handle = None
         for line in file_lines:

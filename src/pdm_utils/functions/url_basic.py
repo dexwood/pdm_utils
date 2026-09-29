@@ -17,9 +17,9 @@ RESPONSE_MAX_CONN_ATTEMPTS_MSG = (
                 "Maximum request attempts reached.\n\t"
                 "Please check the availability at the requested url.")
 
-HREF_NAME_FORMAT = ("""<a href="([-_\w\d./]+)">""")
+HREF_NAME_FORMAT = (r"""<a href="([-_\w\d./]+)">""")
 HREF_DATE_FORMAT = ("""<td align="right">"""
-                    """(\d+[-]\d+[-]\d+)\s+\d+[:]\d+\s+</td>""")
+                    r"""(\d+[-]\d+[-]\d+)\s+\d+[:]\d+\s+</td>""")
 
 
 # GET FUNCTIONS

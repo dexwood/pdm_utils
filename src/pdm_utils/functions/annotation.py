@@ -122,7 +122,7 @@ def get_relative_gene(alchemist, geneid, pos):
 
     geneid_obj = gene_obj.c.GeneID
 
-    geneid_format = re.compile("[\w\W]+_CDS_[0-9]+")
+    geneid_format = re.compile(r"[\w\W]+_CDS_[0-9]+")
     if not re.match(geneid_format, geneid) is None:
         parsed_geneid = re.split("_", geneid)
     else:

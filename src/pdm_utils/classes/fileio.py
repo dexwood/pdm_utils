@@ -7,9 +7,9 @@ from Bio.SeqRecord import SeqRecord
 
 #GLOBAL VARIABLES
 #-----------------------------------------------------------------------------
-TBL_HEADER_FORMAT = re.compile(">Feature (\w+)\|(\w+)\.(.)\|\n") 
-TBL_FEATURE_FORMAT = re.compile("(\d+)\t(\d+)\t(\w+)\n")
-TBL_REGIONS_FORMAT = re.compile("(\d+)\t(\d+)\n")
+TBL_HEADER_FORMAT = re.compile(r">Feature (\w+)\|(\w+)\.(.)\|\n")
+TBL_FEATURE_FORMAT = re.compile(r"(\d+)\t(\d+)\t(\w+)\n")
+TBL_REGIONS_FORMAT = re.compile(r"(\d+)\t(\d+)\n")
 TBL_QUALIFIER_FORMAT = re.compile("\t\t\t(.+)\t(.+)\n")
 TBL_OPEN_QUALIFIER_FORMAT = re.compile("\t\t\t(.+)\n")
 

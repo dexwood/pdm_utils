@@ -62,8 +62,8 @@ class TRNAscanSEHandler:
         """
         # values:   start, stop,           length,           amino acid,
         # indices:    0     1                 2                   3
-        re_str = "\((\d+)-(\d+)\)\s+Length: (\d+)\s+\w+\s+Type: (\w+)\s+" \
-                 "Anticodon: (\w+).*?\s+Seq: (\w+)\s+Str: ([>.<]*)"
+        re_str = r"\((\d+)-(\d+)\)\s+Length: (\d+)\s+\w+\s+Type: (\w+)\s+" \
+                 r"Anticodon: (\w+).*?\s+Seq: (\w+)\s+Str: ([>.<]*)"
         # values:           anticodon,      sequence,     structure
         # indices:             4               5             6
         regex = re.compile(re_str, re.MULTILINE | re.DOTALL)

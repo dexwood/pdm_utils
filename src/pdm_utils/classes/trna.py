@@ -30,15 +30,15 @@ SPECIAL_AMINO_ACIDS = {"fMet": "fMet", "Ile2": "Ile2", "Pyl": "Pyl",
                        "Stop": "Stop", "Sup": "Stop", "Undet": "OTHER"}
 
 # Extracts amino acid from product field
-PRODUCT_REGEX = re.compile("tRNA-(\w+)")
+PRODUCT_REGEX = re.compile(r"tRNA-(\w+)")
 
 # Extracts amino acid and anticodon from note field for Aragorn-determinate
 # or tRNAscan-SE- determinate or indeterminate tRNAs
-NOTE_STANDARD_REGEX = re.compile("tRNA-(\w+)\s?\((\w+)\)")
+NOTE_STANDARD_REGEX = re.compile(r"tRNA-(\w+)\s?\((\w+)\)")
 
 # Extracts amino acid possibilities and anticodon from note field for
 # Aragorn-indeterminate tRNAs
-NOTE_SPECIAL_REGEX = re.compile("tRNA-\?\((\w+)\|(\w+)\)\s?\((\w+)\)")
+NOTE_SPECIAL_REGEX = re.compile(r"tRNA-\?\((\w+)\|(\w+)\)\s?\((\w+)\)")
 
 
 class Trna:

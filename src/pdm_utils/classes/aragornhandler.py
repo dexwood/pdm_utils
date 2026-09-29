@@ -78,7 +78,7 @@ class AragornHandler:
         """
         # values:        orient,  start, stop,            peptide tag
         # indices:          0       1     2                    3
-        re_str = "tmRNA\s+(\w+)?\[(-?\d+),(\d+)\]\s+\d+,\d+\s+([\w|*]*)"
+        re_str = r"tmRNA\s+(\w+)?\[(-?\d+),(\d+)\]\s+\d+,\d+\s+([\w|*]*)"
         regex = re.compile(re_str, re.MULTILINE | re.DOTALL)
 
         tmrnas = regex.findall(self.out_str)
@@ -125,8 +125,8 @@ class AragornHandler:
         """
         # values:       aa., orient, start, stop,          anticodon,
         # indices:       0      1      2     3                 4
-        re_str = "tRNA-(\w+)\s+(c)?\[(-?\d+),(\d+)\]\s+\d+\s+\((\w+)\)\s+" \
-                 "([.]*?\w+[.]*?)\s+([( )dAtv.]*)"
+        re_str = r"tRNA-(\w+)\s+(c)?\[(-?\d+),(\d+)\]\s+\d+\s+\((\w+)\)\s+" \
+                 r"([.]*?\w+[.]*?)\s+([( )dAtv.]*)"
         # values:     sequence,      structure
         # indices:       5               6
         regex = re.compile(re_str, re.MULTILINE | re.DOTALL)
@@ -188,8 +188,8 @@ class AragornHandler:
         """
         # values: possible amino acids., orient, start, stop,
         # indices:          0      1        2      3     4
-        re_str = "tRNA-\?\((\w+)\|(\w+)\)\s+(c)?\[(-?\d+),(\d+)\]\s+\d+\s+" \
-                 "\((\w+)\)\s+([.]*?\w+[.]*?)\s+([( )dAtv.]*)"
+        re_str = r"tRNA-\?\((\w+)\|(\w+)\)\s+(c)?\[(-?\d+),(\d+)\]\s+\d+\s+" \
+                 r"\((\w+)\)\s+([.]*?\w+[.]*?)\s+([( )dAtv.]*)"
         # values: anticodon,      sequence,       structure
         # indices:    5              6                7
         regex = re.compile(re_str, re.MULTILINE | re.DOTALL)

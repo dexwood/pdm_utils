@@ -5,15 +5,15 @@ import re
 from sqlalchemy import Column
 #----------------------------------------------------------------------------
 #GLOBAL VARIABLES
-VALUE_CHARACTERS      = "\w\d\-_%/(),'"
+VALUE_CHARACTERS      = r"\w\d\-_%/(),'"
 VC = VALUE_CHARACTERS
 VALUE_EXPRESSION      = f"'[ {VC}]*'|[{VC}]+"
 VE = VALUE_EXPRESSION
-FILTER_FORMAT         = (" *\w+\.\w+ *([=<>!]+ *| +LIKE +| +IS NOT +){1} *"
+FILTER_FORMAT         = (r" *\w+\.\w+ *([=<>!]+ *| +LIKE +| +IS NOT +){1} *"
                         f"({VE}) *")
 
-IN_FORMAT             = (" *\w+\.\w+ *( +IN +| +NOT IN +)"
-                        f"\(([\s\w\W\d]+)\)")
+IN_FORMAT             = (r" *\w+\.\w+ *( +IN +| +NOT IN +)"
+                        r"\(([\s\w\W\d]+)\)")
 
 
 
@@ -90,11 +90,11 @@ def parse_column(unparsed_column):
     :returns: List containing segments of a MySQL column.
     :rtype: list[str]
     """
-    column_format = re.compile(" *\w+\.\w+ *", re.IGNORECASE)
+    column_format = re.compile(r" *\w+\.\w+ *", re.IGNORECASE)
 
     if re.match(column_format, unparsed_column) != None:
         trimmed_column = parse_out_ends(unparsed_column)
-        parsed_column = re.split("\.", trimmed_column)
+        parsed_column = re.split(r"\.", trimmed_column)
 
         parsed_column[0] = parse_out_ends(parsed_column[0])
         parsed_column[1] = parse_out_ends(parsed_column[1])

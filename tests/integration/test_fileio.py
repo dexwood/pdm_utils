@@ -219,7 +219,7 @@ def copy_gb_ft_files(ncbi_handle, acc_id_dict, records_path):
     """
     file_lines = ncbi_handle.readlines()
 
-    feature_format = re.compile(">Feature .+\|(\w+)(\..)\|\n")
+    feature_format = re.compile(r">Feature .+\|(\w+)(\..)\|\n")
 
     total_files_path = records_path.joinpath("TOTAL.tbl")
     total_files_handle = total_files_path.open(mode="w")
