@@ -62,12 +62,14 @@ def phammseqs(database, config_file, threads):
     run_command(command)
 
 
-def find_domains(database, config_file, output_dir, cpus):
+def find_domains(database, config_file, output_dir, cpus, cdd_dir=None):
     command = (f"pdm_utils find_domains {database} --cpus {cpus} "
                f"-o {output_dir} ")
 
     if config_file:
         command += f"-c {config_file} "
+    if cdd_dir:
+        command += f"--cdd-dir {cdd_dir} "
 
     run_command(command)
 

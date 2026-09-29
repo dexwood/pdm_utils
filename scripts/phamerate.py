@@ -19,6 +19,7 @@ def parse_args(unparsed_args):
     parser.add_argument("-o", "--output_folder", type=pathlib.Path)
     parser.add_argument("--cpus", type=int, default=CPUS)
     parser.add_argument("--run_machine", type=str, default=RUN_MACHINE)
+    parser.add_argument("--cdd_dir", type=pathlib.Path, default=None)
 
     args = parser.parse_args()
     return args
@@ -28,17 +29,19 @@ def main(unparsed_args):
     args = parse_args(unparsed_args)
 
     phamerate(args.database, args.config, args.output_folder,
-              args.cpus, args.run_machine, name=args.name)
+              args.cpus, args.run_machine, name=args.name,
+              cdd_dir=args.cdd_dir)
 
 
-def phamerate(database, config_file, output_folder, cpus, run_machine, name=None):
+def phamerate(database, config_file, output_folder, cpus, run_machine,
+              name=None, cdd_dir=None):
     output_folder.mkdir(exist_ok=True, parents=True)
 
     print("Phamerating phage gene clusters...")
     phammseqs(database, config_file, cpus)
 
     print("Searching for domains with rpsBLAST...")
-    find_domains(database, config_file, output_folder, cpus)
+    find_domains(database, config_file, output_folder, cpus, cdd_dir)
 
     print("Searching for transmembrane domains with Deep-TMHMM")
     find_transmembrane(database, config_file, output_folder, run_machine)
