@@ -207,35 +207,19 @@ def execute_cluster_db(alchemist, folder_path=None,
     phamclust(phamclust_input, export_path, cpus=cpus,
               k=cluster_size, c=cluster_thres, s=subcluster_thres)
 
-    # Find phamclust output directory
-    phamclust_dir = None
-    for phamclust_dir in export_path.iterdir():
-        if not phamclust_dir.is_dir():
-            continue
-
-        if phamclust_dir.name == ".DS_Store":
-            continue
-
-        if "phamclust" not in phamclust_dir.name:
-            continue
-
-        break
-
-    phamclust_dir = export_path # delete me
-
-    if phamclust_dir is None:
-        print("ERROR: PhamClust output could not be detected.\n"
+    if verbose:
+        print("Mapping new clusters with the existing cluster schema")
+    # Parse phamclust output and assign changed/new cluster assignments.
+    # phamclust writes its cluster and singleton directories directly into
+    # the output directory.
+    cluster_scheme, subcluster_scheme = parse_phamclust_cluster_schema(
+                                                        export_path)
+    if not cluster_scheme:
+        print(f"ERROR: PhamClust output could not be detected in "
+              f"{export_path}.\n"
               "Please check your PhamClust installation.")
         sys.exit(1)
 
-    if verbose:
-        print("Mapping new clusters with the existing cluster schema")
-    # Parse phamclust output and assign changed/new cluster assignments
-    cluster_scheme, subcluster_scheme = parse_phamclust_cluster_schema(
-                                                        phamclust_dir)
-
-    print("cluster_scheme, subcluster_scheme")
-    print(cluster_scheme, subcluster_scheme)
     cluster_lookup, seqid_cluster_map, subcluster_lookup = \
         query_cluster_metadata(db_filter)
 
@@ -295,7 +279,6 @@ def execute_cluster_db(alchemist, folder_path=None,
     # Write cluster/subcluster assignments to an update-style csv file
     update_dicts = [update_dict for update_dict in update_dicts
                     if update_dict["key_value"] in filtered_hits]
-    print(export_path)
     write_clustering_update_ticket(export_path, update_dicts,
                                    filename="updates.csv")
 
@@ -367,7 +350,6 @@ def parse_phamclust_cluster_schema(phamclust_dir):
     :rtype: (dict, dict).
     """
     # Initiate schema dictionaries
-    print("phamclust_dir:", phamclust_dir)
 
     # Cluster schema is a dict where keys are valid cluster indicies and
     # values are lists of phage genome names
@@ -379,7 +361,6 @@ def parse_phamclust_cluster_schema(phamclust_dir):
     subcluster_schema = dict()
 
     for cluster_dir in phamclust_dir.iterdir():
-        print("cluster_dir:", cluster_dir)
 
         # Skip Mac associated files and other nonsense
         if not cluster_dir.is_dir():
@@ -683,10 +664,7 @@ def get_cluster_updates(cluster_scheme, cluster_lookup, field="Cluster"):
     :returns: A list of update tickets
     :rtype: list
     """
-    print(cluster_scheme, cluster_lookup)
-
     scheme_alterations = diff_cluster_schemes(cluster_scheme, cluster_lookup)
-    print(scheme_alterations)
 
     update_dicts = []
 
@@ -721,7 +699,6 @@ def write_clustering_update_ticket(working_dir, update_dicts,
         filename = working_dir.with_suffix(".csv").name
 
     if not update_dicts:
-        print("no update_dicts")
         return False
 
     filepath = working_dir.joinpath(filename)
