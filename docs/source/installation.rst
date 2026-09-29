@@ -54,4 +54,4 @@ software as needed:
 - :ref:`NCBI Conserved Domain Database (finding conserved domains) <install_ncbi_tools>`
 - :ref:`Markov Clustering (creating gene phamilies) <install_mcl>`
 - :ref:`pdm_utils repository (source code, MySQL scripts, tests) <install_pdm_utils_repo>`
-- :ref:`Docker Compose test workflow <install_docker_compose>`
+- :ref:`Docker Compose (running pdm_utils without host dependencies) <install_docker_compose>`

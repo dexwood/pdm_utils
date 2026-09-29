@@ -24,7 +24,7 @@ This message is simply a warning, and no action needs to be taken.
 
 As with other pipelines, use of the :ref:`config_file` option can automate accessing MySQL.
 
-When using the Docker Compose test workflow, set ``CDD_DIR`` to the expanded
-CDD directory on the host. Compose mounts that directory at ``/opt/Cdd`` and
-the test workflow passes it to this tool with ``--cdd-dir``. See
-:ref:`install_docker_compose` for the full Compose workflow.
+When using Docker Compose, set ``CDD_DIR`` to the expanded CDD directory on
+the host. Compose mounts that directory at ``/opt/Cdd``; pass that path to
+this tool with ``--cdd-dir``. See :ref:`install_docker_compose` for the full
+Compose workflow.

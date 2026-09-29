@@ -1,12 +1,12 @@
 .. _install_docker_compose:
 
 
-Docker Compose test workflow
-============================
+Running pdm_utils with Docker Compose
+=====================================
 
 The repository includes Docker Compose files for running ``pdm_utils`` against
-a MariaDB container. This is intended for local testing of the database update
-workflow without installing all command line dependencies on the host.
+a MariaDB container without installing all command line dependencies on the
+host.
 
 The Compose workflow uses a named Docker volume for MariaDB data and bind
 mounts local input/output directories:
@@ -49,8 +49,8 @@ Compose commands::
 
     > export CDD_DIR=/path/to/Cdd
 
-Compose mounts this directory at ``/opt/Cdd`` inside the container. The test
-workflow passes that path to ``pdm_utils find_domains`` with ``--cdd-dir``.
+Compose mounts this directory at ``/opt/Cdd`` inside the container. Pass that
+path to ``pdm_utils find_domains`` with ``--cdd-dir``.
 
 Local DeepTMHMM
 _______________
@@ -67,58 +67,48 @@ use it with ``compose.yaml``. The override builds a Python 3.8 DeepTMHMM
 environment inside the image and mounts the licensed DeepTMHMM files at
 runtime.
 
-Test workflow
-_____________
+Running pipelines
+_________________
 
-The ``scripts/process_database_test.sh`` helper runs the main database update
-steps but skips uploads, email notifications, and v6 downgrade/export steps.
-It runs:
+The ``pdm-utils`` service runs ``pdm_utils`` directly, so any pipeline runs by
+naming it after the service. For example, to search for conserved domains::
 
-* ``update``
-* ``phamerate``
-* ``find_domains``
-* ``find_transmembrane``
-* current-schema SQL export
+    > docker compose run --rm pdm-utils find_domains Actino_Draft \
+          --cdd-dir /opt/Cdd -o /work/output \
+          -c /work/docker/pdm_utils-compose.config
 
-Run the test workflow with local DeepTMHMM::
+To search for transmembrane domains with local DeepTMHMM, add the override
+file::
 
-    > export CDD_DIR=/path/to/Cdd
-    > export DEEPTMHMM_HOME=/path/to/DeepTMHMM-Academic-License-v1.0
     > docker compose -f compose.yaml -f compose.deeptmhmm.yaml run --rm \
-          -e RUN_MACHINE=local \
-          -e CPUS=8 \
+          pdm-utils find_transmembrane Actino_Draft -rm local \
+          -o /work/output -c /work/docker/pdm_utils-compose.config
+
+To use remote DeepTMHMM on BioLib instead, pass ``-rm remote`` and use
+``compose.yaml`` alone.
+
+Full processing pipeline
+________________________
+
+``scripts/process_database.sh`` runs the whole processing pipeline: it
+retrieves and imports new genomes, updates the database, phamerates, searches
+for conserved and transmembrane domains, exports the current schema and a
+schema 6 copy, and uploads both. To run it without uploading or emailing
+genome submitters, pass ``--no-upload`` and ``--no-email`` and ``-`` in place
+of the upload key::
+
+    > docker compose -f compose.yaml -f compose.deeptmhmm.yaml run --rm \
           --entrypoint bash \
           pdm-utils \
-          /work/scripts/process_database_test.sh \
+          /work/scripts/process_database.sh --no-upload --no-email \
           /work/output \
           /work/docker/pdm_utils-compose.config \
+          - \
           Actino_Draft \
           Actino_Draft
 
-Run the same test workflow with remote DeepTMHMM/BioLib instead::
-
-    > export CDD_DIR=/path/to/Cdd
-    > docker compose run --rm \
-          -e RUN_MACHINE=remote \
-          -e CPUS=8 \
-          --entrypoint bash \
-          pdm-utils \
-          /work/scripts/process_database_test.sh \
-          /work/output \
-          /work/docker/pdm_utils-compose.config \
-          Actino_Draft \
-          Actino_Draft
-
-By default, the test script writes to a timestamped directory below
-``compose-output``. To use a fixed output folder name, pass ``OUTPUT_FOLDER``::
-
-    > docker compose -f compose.yaml -f compose.deeptmhmm.yaml run --rm \
-          -e RUN_MACHINE=local \
-          -e OUTPUT_FOLDER=my_test_run \
-          --entrypoint bash \
-          pdm-utils \
-          /work/scripts/process_database_test.sh \
-          /work/output \
-          /work/docker/pdm_utils-compose.config \
-          Actino_Draft
+The exports are written to a dated ``<YYYYMMDD>_phamerate`` directory below
+``compose-output``. The script uses 8 CPUs and local DeepTMHMM by default;
+override them with ``-e CPUS=...`` and ``-e RUN_MACHINE=remote``. The image
+sets ``CDD_DIR`` to ``/opt/Cdd``, which the script passes to ``find_domains``.
 
