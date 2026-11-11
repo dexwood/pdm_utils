@@ -5,6 +5,13 @@ import re
 
 from pdm_utils.functions import basic
 
+# Aragorn's bracket-notation structure line: base pairs and unpaired bases,
+# plus letters marking spacers (s), the D-loop (d), anticodon loop (c),
+# anticodon (A), intron (i), variable loop (v) and T-loop (t)
+STRUCTURE_PATTERN = r"([().sdcAivt ]*)"
+# Converts everything except base pairs to "." for dot-bracket notation
+DOT_BRACKET_TABLE = str.maketrans("sdcAivt ", "........")
+
 
 class AragornHandler:
     def __init__(self, identifier, sequence):
@@ -126,7 +133,7 @@ class AragornHandler:
         # values:       aa., orient, start, stop,          anticodon,
         # indices:       0      1      2     3                 4
         re_str = r"tRNA-(\w+)\s+(c)?\[(-?\d+),(\d+)\]\s+\d+\s+\((\w+)\)\s+" \
-                 r"([.]*?\w+[.]*?)\s+([( )dAtv.]*)"
+                 r"([.]*?\w+[.]*?)\s+" + STRUCTURE_PATTERN
         # values:     sequence,      structure
         # indices:       5               6
         regex = re.compile(re_str, re.MULTILINE | re.DOTALL)
@@ -164,8 +171,7 @@ class AragornHandler:
             structure = trna[6]
 
             # Convert structure to true dot-bracket notation
-            for char in [" ", "d", "A", "t", "v"]:
-                structure = structure.replace(char, ".")
+            structure = structure.translate(DOT_BRACKET_TABLE)
 
             while len(structure) < len(sequence):
                 structure += "."
@@ -189,7 +195,7 @@ class AragornHandler:
         # values: possible amino acids., orient, start, stop,
         # indices:          0      1        2      3     4
         re_str = r"tRNA-\?\((\w+)\|(\w+)\)\s+(c)?\[(-?\d+),(\d+)\]\s+\d+\s+" \
-                 r"\((\w+)\)\s+([.]*?\w+[.]*?)\s+([( )dAtv.]*)"
+                 r"\((\w+)\)\s+([.]*?\w+[.]*?)\s+" + STRUCTURE_PATTERN
         # values: anticodon,      sequence,       structure
         # indices:    5              6                7
         regex = re.compile(re_str, re.MULTILINE | re.DOTALL)
@@ -227,8 +233,7 @@ class AragornHandler:
             structure = trna[7]
 
             # Convert structure to true dot-bracket notation
-            for char in [" ", "d", "A", "t", "v"]:
-                structure = structure.replace(char, ".")
+            structure = structure.translate(DOT_BRACKET_TABLE)
 
             while len(structure) < len(sequence):
                 structure += "."
