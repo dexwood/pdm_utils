@@ -641,7 +641,7 @@ class TestMysqldbBasic6(unittest.TestCase):
         with self.subTest():
             self.assertEqual(len(result_list), 3)
         with self.subTest():
-            self.assertEqual(len(result_list[0].keys()), 13)
+            self.assertEqual(len(result_list[0].keys()), 14)
         with self.subTest():
             self.assertEqual(result_list[0]["PhageID"], "Trixie")
 

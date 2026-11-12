@@ -1,8 +1,7 @@
-
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8 */;
+/*!40101 SET NAMES utf8mb4 */;
 /*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
 /*!40103 SET TIME_ZONE='+00:00' */;
 /*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
@@ -11,20 +10,20 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 DROP TABLE IF EXISTS `domain`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `domain` (
   `ID` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `HitID` varchar(25) NOT NULL,
-  `Description` blob,
+  `Description` blob DEFAULT NULL,
   `DomainID` varchar(10) DEFAULT NULL,
   `Name` varchar(25) DEFAULT NULL,
   PRIMARY KEY (`ID`),
   UNIQUE KEY `hit_id` (`HitID`)
-) ENGINE=InnoDB AUTO_INCREMENT=3009983 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=3009983 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `gene`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `gene` (
   `GeneID` varchar(35) NOT NULL DEFAULT '',
   `PhageID` varchar(25) NOT NULL,
@@ -32,23 +31,24 @@ CREATE TABLE `gene` (
   `Stop` mediumint(9) NOT NULL,
   `Length` mediumint(9) NOT NULL,
   `Name` varchar(50) NOT NULL,
-  `Translation` blob,
+  `Translation` blob DEFAULT NULL,
   `Orientation` enum('F','R') DEFAULT NULL,
-  `Notes` blob,
-  `DomainStatus` tinyint(1) NOT NULL DEFAULT '0',
+  `Notes` blob DEFAULT NULL,
+  `DomainStatus` tinyint(1) NOT NULL DEFAULT 0,
   `LocusTag` varchar(50) DEFAULT NULL,
   `Parts` tinyint(1) DEFAULT NULL,
   `PhamID` int(10) unsigned DEFAULT NULL,
+  `MembraneStatus` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`GeneID`),
   KEY `PhageID` (`PhageID`),
   KEY `PhamID` (`PhamID`),
   CONSTRAINT `gene_ibfk_2` FOREIGN KEY (`PhageID`) REFERENCES `phage` (`PhageID`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `gene_ibfk_3` FOREIGN KEY (`PhamID`) REFERENCES `pham` (`PhamID`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `gene_domain`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `gene_domain` (
   `ID` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `GeneID` varchar(35) DEFAULT NULL,
@@ -61,11 +61,26 @@ CREATE TABLE `gene_domain` (
   KEY `hit_id` (`HitID`),
   CONSTRAINT `gene_domain_ibfk_1` FOREIGN KEY (`GeneID`) REFERENCES `gene` (`GeneID`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `gene_domain_ibfk_2` FOREIGN KEY (`HitID`) REFERENCES `domain` (`HitID`)
-) ENGINE=InnoDB AUTO_INCREMENT=412641 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=412641 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `gene_transmembrane`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `gene_transmembrane` (
+  `ID` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `GeneID` varchar(35) DEFAULT NULL,
+  `QueryStart` int(10) unsigned NOT NULL,
+  `QueryEnd` int(10) unsigned NOT NULL,
+  `Type` enum('signal','transmembrane') DEFAULT NULL,
+  `Source` enum('deeptmhmm','sosui') DEFAULT NULL,
+  PRIMARY KEY (`ID`),
+  KEY `fk_gene_transmembrane_gene` (`GeneID`),
+  CONSTRAINT `fk_gene_transmembrane_gene` FOREIGN KEY (`GeneID`) REFERENCES `gene` (`GeneID`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `phage`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `phage` (
   `PhageID` varchar(25) NOT NULL,
   `Accession` varchar(15) NOT NULL,
@@ -74,28 +89,28 @@ CREATE TABLE `phage` (
   `Sequence` mediumblob NOT NULL,
   `Length` mediumint(9) NOT NULL,
   `DateLastModified` datetime DEFAULT NULL,
-  `Notes` blob,
+  `Notes` blob DEFAULT NULL,
   `GC` float DEFAULT NULL,
   `Status` enum('unknown','draft','final') DEFAULT NULL,
-  `RetrieveRecord` tinyint(1) NOT NULL DEFAULT '0',
-  `AnnotationAuthor` tinyint(1) NOT NULL DEFAULT '0',
+  `RetrieveRecord` tinyint(1) NOT NULL DEFAULT 0,
+  `AnnotationAuthor` tinyint(1) NOT NULL DEFAULT 0,
   `Cluster` varchar(5) DEFAULT NULL,
   `Subcluster` varchar(5) DEFAULT NULL,
   PRIMARY KEY (`PhageID`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `pham`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `pham` (
   `PhamID` int(10) unsigned NOT NULL,
   `Color` char(7) NOT NULL,
   PRIMARY KEY (`PhamID`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `tmrna`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `tmrna` (
   `GeneID` varchar(35) NOT NULL,
   `PhageID` varchar(25) NOT NULL,
@@ -104,17 +119,17 @@ CREATE TABLE `tmrna` (
   `Length` mediumint(9) NOT NULL,
   `Name` varchar(50) NOT NULL,
   `Orientation` enum('F','R') NOT NULL,
-  `Note` blob,
+  `Note` blob DEFAULT NULL,
   `LocusTag` varchar(35) DEFAULT NULL,
   `PeptideTag` varchar(50) DEFAULT NULL,
   PRIMARY KEY (`GeneID`),
   KEY `PhageID` (`PhageID`),
   CONSTRAINT `tmrna_ibfk_1` FOREIGN KEY (`PhageID`) REFERENCES `phage` (`PhageID`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `trna`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `trna` (
   `GeneID` varchar(35) NOT NULL,
   `PhageID` varchar(25) NOT NULL,
@@ -123,25 +138,25 @@ CREATE TABLE `trna` (
   `Length` mediumint(9) NOT NULL,
   `Name` varchar(50) NOT NULL,
   `Orientation` enum('F','R') NOT NULL,
-  `Note` blob,
+  `Note` blob DEFAULT NULL,
   `LocusTag` varchar(35) DEFAULT NULL,
   `AminoAcid` enum('Ala','Arg','Asn','Asp','Cys','fMet','Gln','Glu','Gly','His','Ile','Ile2','Leu','Lys','Met','Phe','Pro','Pyl','SeC','Ser','Thr','Trp','Tyr','Val','Stop','OTHER') NOT NULL,
   `Anticodon` varchar(4) NOT NULL,
-  `Structure` blob,
+  `Structure` blob DEFAULT NULL,
   `Source` enum('aragorn','trnascan','both') DEFAULT NULL,
   PRIMARY KEY (`GeneID`),
   KEY `PhageID` (`PhageID`),
   CONSTRAINT `trna_ibfk_1` FOREIGN KEY (`PhageID`) REFERENCES `phage` (`PhageID`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `version`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `version` (
   `Version` int(11) unsigned NOT NULL,
   `SchemaVersion` int(11) unsigned NOT NULL,
   PRIMARY KEY (`Version`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 

@@ -1,3 +1,8 @@
-# MySQL script to upgrade the database schema from version 10 to 11.
-ALTER TABLE `gene` MODIFY COLUMN `MembraneStatus` tinyint(1) DEFAULT '1' NOT NULL;
+# MySQL script to downgrade the database schema from version 11 to 10.
+DROP TABLE `gene_transmembrane`;
+ALTER TABLE `gene` DROP COLUMN `MembraneStatus`;
 UPDATE `version` SET `SchemaVersion` = 10;
+
+### DATA_LOSS_SUMMARY
+# LOST_TABLE:gene_transmembrane
+# LOST_COLUMN:gene.MembraneStatus
