@@ -878,11 +878,11 @@ def retrieve_drafts(output_folder, phage_list):
 
     # Iterate through each row in the file
     for new_phage in phage_list:
-        pecaan_link = constants.PECAAN_PREFIX + new_phage
-        response = phagesdb.retrieve_url_data(pecaan_link)
+        pheona_link = constants.PHEONA_PREFIX + new_phage
+        response = phagesdb.retrieve_url_data(pheona_link)
         if response == "":
             print(f"Error: unable to retrieve {new_phage} draft genome.")
-            print(pecaan_link)
+            print(pheona_link)
             failed.append(new_phage)
         else:
             save_pecaan_file(response, new_phage, genome_folder)

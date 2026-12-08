@@ -124,8 +124,8 @@ API_SEQUENCED = ("https://phagesdb.org/api/sequenced_phages/"
                  f"?page={SEQUENCED_PAGE}&page_size={SEQUENCED_SIZE}")
 
 
-# Auto-annotations from PECAAN
-PECAAN_PREFIX = "https://discover.kbrinsgd.org/phameratoroutput/phage/"
+# Auto-annotations from PHEONA
+PHEONA_PREFIX ="https://pheona.org/phameratoroutput/phage/"
 
 
 # Phage name typo correction dictionary.
