@@ -54,8 +54,6 @@ def execute_update(database, config_file,
     if not data_dir.is_dir():
         print("No data was able to be retrieved.  Exiting early.")
         return
-    if not any(data_dir.iterdir()):
-        raise RuntimeError(f"No data was retrieved into '{data_dir}'.")
 
     import_map = dict()
     print("Importing retrieved data...")
