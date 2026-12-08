@@ -13,7 +13,7 @@
 #   MYSQL_ROOT_PASSWORD=phage    Match the original single-container workflow
 #   MYSQL_DATABASE=""            Optionally create a database on first boot
 
-FROM python:3.11-slim-bookworm
+FROM python:3.12-slim-bookworm
 
 ARG INSTALL_CDD=0
 ARG INSTALL_DEEPTMHMM=0
